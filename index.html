@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Liga de los Siete Pases</title>
+<meta name="claude:search" content="Gamificación educativa de Educación Física para 5.º de Primaria ambientada en un archipiélago de piratas y balonmano. Incluye la historia en viñetas, un reto interactivo tipo quiz sobre reglas de balonmano y juego limpio con monedas, y una insignia de recompensa. Parecido a una aventura pirata o un mapa del tesoro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: aventura pirata para 10-11 años, cálida y clara, nada infantiloide.
+IDEA: una carta náutica de un archipiélago; cada sección es una isla.
+PICTURE: viñetas ilustradas en SVG (barco, islas, copa rota) y la insignia como sello de lacre.
+COLOUR and TYPE: mar turquesa profundo, arena, coral como acento; Baloo 2 + Nunito.
+LAYOUT: banda de cabecera con mapa, navegación por islas, carrusel de viñetas, reto en una columna, insignia centrada.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f6ecd2,#0b2a33);--ink:light-dark(#173039,#f3ead2);--sea:light-dark(#0f6f7c,#0f4d57);--sea2:light-dark(#0a4f59,#082a31);--sand:light-dark(#fff8e6,#123844);--coral:#e8573c;--gold:#f2b632;--line:light-dark(#d9c79b,#2a5865)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,56px);font-weight:800}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--sea);color:#fff8e6;position:relative;overflow:hidden}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+header p{font-size:18px;max-width:52ch;opacity:.95}
+.tag{display:inline-block;background:var(--gold);color:#173039;font-weight:700;font-size:15px;border-radius:999px;padding:4px 14px;margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
+.steps div,.law{background:var(--sand);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.steps b,.law b{font-family:"Baloo 2";font-size:26px;line-height:1;color:var(--coral);flex:none;min-width:34px;text-align:center}
+.laws{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 26px}
+.law{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-content:start}
+.law b{text-align:left;font-size:30px}
+.law svg{width:40px;height:40px}
+.law span{grid-column:1/-1;font-size:16px;line-height:1.35}
+.role{display:inline-block;font-weight:700;font-size:14px;background:var(--sea);color:#fff8e6;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.who h3{margin-bottom:6px}
+#end svg{display:block;max-width:300px;margin:10px auto 0}
+#end p{overflow-wrap:anywhere}
+.hero svg{width:100%;height:auto;display:block}
+nav{position:sticky;top:0;z-index:5;background:var(--sea2);display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px}
+nav a{color:#fff8e6;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=true]{background:var(--gold);color:#173039}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+section{display:none}section.on{display:block}
+.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.panel{flex:0 0 min(88%,560px);scroll-snap-align:center;background:var(--sand);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.panel svg{display:block;width:100%;height:auto;background:#8fd3d8}
+.panel div{padding:16px 20px 20px}
+.panel b{font-family:"Baloo 2";font-size:20px;display:block;margin-bottom:4px}
+.ctrl{display:flex;gap:10px;justify-content:center;margin-top:14px}
+button{font:700 16px Nunito,sans-serif;min-height:44px;padding:10px 20px;border-radius:12px;border:2px solid var(--sea);background:var(--sand);color:var(--ink);cursor:pointer}
+button.main{background:var(--coral);border-color:var(--coral);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:28px}
+.who div{background:var(--sand);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.quiz{max-width:720px;margin:0 auto}
+.hud{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.hud span{background:var(--sea);color:#fff8e6;border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.card{background:var(--sand);border:2px solid var(--line);border-radius:18px;padding:22px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{text-align:left;border-color:var(--line);width:100%}
+.opts button.ok{background:#2f9e6a;border-color:#2f9e6a;color:#fff}
+.opts button.ko{background:var(--coral);border-color:var(--coral);color:#fff}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:light-dark(#e9f4f1,#0f3b44);display:none}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+label{font-weight:700;display:block;margin:14px 0 6px}
+input{font:16px Nunito;padding:10px 12px;border-radius:10px;border:2px solid var(--line);width:100%;max-width:340px;background:#fff;color:#173039}
+.badge{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:32px;align-items:center}
+.badge svg{width:100%;height:auto}
+.small{font-size:14px;opacity:.8}
+@media(max-width:700px){header .wrap,.badge{grid-template-columns:1fr}}
+@media(max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:6px}nav a{flex:none;padding:8px 14px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <p class="tag">Balonmano · Educación Física · 5.º de Primaria</p>
+    <h1>La Liga de los Siete Pases</h1>
+    <p>Una aventura pirata de <b>balonmano</b>. El Barón Solitón ha robado la Copa del Juego Limpio y la ha roto en siete fragmentos. Solo los equipos que sepan pasar, cooperar y respetar las reglas podrán recuperarla.</p>
+  </div>
+  <div class="hero"><svg viewBox="0 0 480 300" role="img" aria-label="Mapa del archipiélago con siete islas y un barco">
+    <rect width="480" height="300" rx="20" fill="#0a4f59"/>
+    <g fill="none" stroke="#2e8c96" stroke-width="2" opacity=".6"><path d="M20 60q40-14 80 0t80 0"/><path d="M280 250q40-14 80 0t80 0"/><path d="M40 200q30-10 60 0"/></g>
+    <path d="M70 90 C140 60 200 120 250 100 S360 60 410 120 S330 240 250 220 S110 250 90 180" fill="none" stroke="#f2b632" stroke-width="3" stroke-dasharray="8 8"/>
+    <defs><g id="isl"><ellipse cx="0" cy="6" rx="26" ry="9" fill="#06363d"/><ellipse cx="0" cy="0" rx="24" ry="12" fill="#e9d29a"/><ellipse cx="-4" cy="-4" rx="13" ry="7" fill="#5aa469"/></g></defs>
+    <use href="#isl" x="70" y="90"/><use href="#isl" x="160" y="82"/><use href="#isl" x="250" y="100"/><use href="#isl" x="360" y="76"/><use href="#isl" x="410" y="125"/><use href="#isl" x="330" y="225"/><use href="#isl" x="150" y="225"/>
+    <g fill="#fff8e6" font-family="Baloo 2" font-size="15" font-weight="800" text-anchor="middle"><text x="70" y="120">1</text><text x="160" y="112">2</text><text x="250" y="130">3</text><text x="360" y="106">4</text><text x="410" y="155">5</text><text x="330" y="255">6</text><text x="150" y="255">7</text></g>
+    <g transform="translate(288 10)" aria-label="Pista de balonmano"><rect x="-4" y="-2" width="168" height="58" rx="8" fill="#06363d"/><rect width="160" height="52" rx="4" fill="#d9733f"/><g fill="none" stroke="#fff8e6" stroke-width="2"><rect x="3" y="3" width="154" height="46"/><path d="M80 3v46"/><path d="M3 10a19 16 0 0 1 0 32M157 10a19 16 0 0 0 0 32"/><path d="M3 4a27 22 0 0 1 0 44M157 4a27 22 0 0 0 0 44" stroke-dasharray="3 3"/></g><rect x="0" y="20" width="4" height="12" fill="#fff8e6"/><rect x="156" y="20" width="4" height="12" fill="#fff8e6"/><circle cx="96" cy="22" r="5" fill="#f2b632" stroke="#173039" stroke-width="1.5"/></g>
+    <g transform="translate(205 165)"><path d="M-30 0h60l-10 16h-40z" fill="#7a3e1c"/><path d="M0 0v-44" stroke="#3b1f0e" stroke-width="3"/><path d="M2-42l24 30h-24z" fill="#fff8e6"/><path d="M-2-38l-20 26h20z" fill="#e8573c"/><circle cx="14" cy="-22" r="5" fill="#f2b632"/></g>
+  </svg></div>
+</div></header>
+<nav aria-label="Secciones">
+  <a href="#historia">La historia</a><a href="#reto">Reto: Isla del Reglamento</a><a href="#insignia">La insignia</a>
+</nav>
+
+<main>
+<section id="historia" class="band"><div class="wrap">
+  <h2>La historia</h2>
+  <p>Pasa las viñetas con los botones o las flechas del teclado.</p>
+  <div class="strip" id="strip"></div>
+  <div class="ctrl"><button id="prev">Anterior</button><button id="next" class="main">Siguiente</button></div>
+  <h2 style="margin-top:36px">Cómo se juega</h2>
+  <p>Cada sesión de Educación Física es un viaje a una isla. En cada isla os espera un reto de balonmano.</p>
+  <div class="steps">
+    <div><b>7</b><span>sesiones: una isla en cada sesión</span></div>
+    <div><b>1</b><span>reto en cada isla</span></div>
+    <div><b>3</b><span>premios si lo superáis: doblones, un sello y un fragmento de la Copa</span></div>
+  </div>
+  <h2 style="margin-top:36px">Quién es quién</h2>
+  <div class="who">
+    <div><h3>Capitana Marea</h3><span class="role">El profesorado</span><br>Presenta cada isla y su reto. Entrega los doblones y los sellos.</div>
+    <div><h3>Barón Solitón</h3><span class="role">El villano</span><br>Nunca pasa el balón. Es el juego individualista que tenemos que vencer.</div>
+    <div><h3>Las tripulaciones</h3><span class="role">Los equipos de clase</span><br>Ola, Viento, Roca y Fuego. Superan los retos y reconstruyen la Copa entre todos y todas.</div>
+  </div>
+</div></section>
+
+<section id="reto" class="band"><div class="wrap quiz">
+  <h2>Isla del Reglamento</h2>
+  <p>El guardián de la isla solo entrega el primer fragmento a quien conozca las leyes del juego. Acertad al menos <b>6 de 8</b> preguntas. Cada acierto vale 10 doblones y tres aciertos seguidos dan un cofre extra de 15.</p>
+  <h3>Las leyes del balonmano</h3>
+  <div class="laws" id="laws"></div>
+  <div id="start" class="card">
+    <label for="team">Nombre de vuestra tripulación</label>
+    <input id="team" maxlength="24" placeholder="Por ejemplo, Tripulación Ola">
+    <div class="ctrl" style="justify-content:flex-start"><button class="main" id="go">Zarpar</button></div>
+  </div>
+  <div id="play" hidden>
+    <div class="hud"><span id="hq">Pregunta 1 de 8</span><span id="hd">0 doblones</span><span id="hs">Racha 0</span></div>
+    <div class="bar"><i id="hb"></i></div>
+    <div class="card" style="margin-top:14px">
+      <h3 id="qt"></h3>
+      <div class="opts" id="qo"></div>
+      <div class="fb" id="fb"></div>
+      <div class="ctrl" style="justify-content:flex-end"><button class="main" id="nx" disabled>Siguiente pregunta</button></div>
+    </div>
+  </div>
+  <div id="end" class="card" hidden></div>
+</div></section>
+
+<section id="insignia" class="band"><div class="wrap badge">
+  <div id="bslot"></div>
+  <div>
+    <h2>Guardián del Pase Limpio</h2>
+    <p>Insignia que gana la tripulación al superar la Isla del Reglamento. Es el primer sello de su cuaderno de bitácora: quien reúna los siete sellos reconstruye la Copa del Juego Limpio.</p>
+    <p>El balón representa el balonmano; la brújula, saber hacia dónde pasar; la cuerda, la unión del equipo; y el fragmento dorado, la parte de la Copa recuperada.</p>
+    <p class="small">Al terminar el reto, la insignia aparece con el nombre de la tripulación.</p>
+  </div>
+</div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const scene=(body)=>`<svg viewBox="0 0 560 280" aria-hidden="true"><rect width="560" height="280" fill="#8fd3d8"/><rect y="190" width="560" height="90" fill="#0f6f7c"/><path d="M0 195q35-10 70 0t70 0 70 0 70 0 70 0 70 0 70 0 70 0" stroke="#cfeff0" stroke-width="3" fill="none"/>${body}</svg>`;
+const cup=(x,y,s=1,broken=false)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30-60h60q0 50-30 60q-30-10-30-60z" fill="#f2b632" stroke="#9a6a08" stroke-width="3"/><rect x="-6" y="0" width="12" height="20" fill="#d99a1e"/><rect x="-24" y="20" width="48" height="10" rx="3" fill="#9a6a08"/>${broken?'<path d="M-30-60l12 22-10 14 16 12" stroke="#0a4f59" stroke-width="4" fill="none"/><path d="M30-60l-14 18 12 16-14 14" stroke="#0a4f59" stroke-width="4" fill="none"/>':''}</g>`;
+const ship=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M-55 0h110l-18 26h-74z" fill="#7a3e1c"/><path d="M0 0v-80" stroke="#3b1f0e" stroke-width="4"/><path d="M3-76l40 60h-40z" fill="#fff8e6"/><path d="M-3-70l-34 54h34z" fill="${c}"/></g>`;
+const baron=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-28 70q0-60 28-60t28 60z" fill="#2c1b3a"/><circle cy="0" r="20" fill="#f1c9a5"/><path d="M-30-12h60l-10-22h-40z" fill="#2c1b3a"/><circle cx="-7" cy="2" r="3"/><circle cx="7" cy="2" r="3"/><path d="M-8 12q8-5 16 0" stroke="#2c1b3a" stroke-width="2" fill="none"/><circle cx="34" cy="50" r="14" fill="#e8573c"/><path d="M22 46q12 6 24 0M34 36v28" stroke="#fff" stroke-width="2" fill="none"/></g>`;
+const kid=(x,y,c)=>`<g transform="translate(${x} ${y})"><rect x="-12" y="14" width="24" height="34" rx="8" fill="${c}"/><circle r="13" fill="#e9b48a"/><path d="M-13-3q13-16 26 0" fill="#3b2412"/></g>`;
+const isl=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.35}" fill="#e9d29a"/><ellipse cx="${x-w*.2}" cy="${y-w*.15}" rx="${w*.5}" ry="${w*.2}" fill="#5aa469"/>`;
+
+// Portería de balonmano vista de frente, con su área (6 m) y la línea discontinua de 9 m
+const goal=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-62 6a62 22 0 0 0 124 0" fill="none" stroke="#fff8e6" stroke-width="3" stroke-dasharray="7 6"/><path d="M-46 6a46 15 0 0 0 92 0z" fill="#f4e3b4" stroke="#fff8e6" stroke-width="3"/><g stroke="#cfd8d6" stroke-width="1"><path d="M-26-34v38M-13-34v38M0-34v38M13-34v38M26-34v38M-30-24h60M-30-12h60"/></g><rect x="-33" y="-38" width="66" height="6" fill="#fff"/><rect x="-33" y="-38" width="6" height="44" fill="#fff"/><rect x="27" y="-38" width="6" height="44" fill="#fff"/><g fill="#e8573c"><rect x="-21" y="-38" width="8" height="6"/><rect x="-5" y="-38" width="8" height="6"/><rect x="11" y="-38" width="8" height="6"/><rect x="-33" y="-26" width="6" height="8"/><rect x="-33" y="-10" width="6" height="8"/><rect x="27" y="-26" width="6" height="8"/><rect x="27" y="-10" width="6" height="8"/></g></g>`;
+const ball=(x,y,r=10)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#fff8e6" stroke="#173039" stroke-width="2"/><path d="M${-r} 0q${r} ${-r*.6} ${2*r} 0M0 ${-r}q${-r*.45} ${r} 0 ${2*r}" stroke="#e8573c" stroke-width="2" fill="none"/></g>`;
+const pass=(x1,y1,x2,y2,h=40)=>`<path d="M${x1} ${y1}Q${(x1+x2)/2} ${Math.min(y1,y2)-h} ${x2} ${y2}" stroke="#fff8e6" stroke-width="3" stroke-dasharray="6 6" fill="none"/>`;
+
+const panels=[
+ [scene(isl(280,200,200)+goal(118,170,.8)+cup(290,150,1)+kid(200,150,'#2e8c96')+kid(370,150,'#f2b632')+kid(430,140,'#5aa469')+pass(370,140,430,130,30)+ball(400,112,9)),'Ludus, el archipiélago del balonmano','Durante siglos, las tripulaciones de Ludus jugaron al balonmano con una regla de oro: el balón se pasa. Por eso la Copa del Juego Limpio brillaba en la isla mayor.'],
+ [scene(isl(280,200,200)+goal(110,172,.8)+baron(230,110)+cup(390,150,.9,true)),'El robo','Una noche sin luna, el Barón Solitón, que jamás ha pasado un balón, se llevó la Copa. «¡Quien juega solo gana más!», gritó mientras la partía en siete fragmentos.'],
+ [scene(isl(90,205,60)+isl(250,215,50)+isl(420,205,70)+goal(420,178,.5)+ball(250,190,8)+'<g fill="#f2b632" stroke="#9a6a08" stroke-width="2"><path d="M90 170l10-16 8 18z"/><path d="M265 186l12-14 6 18z"/><path d="M455 168l10-18 10 18z"/></g>'),'Siete islas, siete fragmentos','Cada fragmento está en una isla: la del Reglamento, la del Bote, la del Pase, la del Portero/a, la de la Defensa, la del Contraataque y la del Equipo.'],
+ [scene(ship(140,190,'#e8573c')+ship(280,195,'#2e8c96')+ship(420,190,'#5aa469')+ball(161,158,9)+ball(301,163,9)+ball(441,158,9)+'<circle cx="510" cy="56" r="26" fill="#f2b632"/>'),'¡Tripulaciones, a los barcos!','La Capitana Marea reúne a cuatro tripulaciones: Ola, Viento, Roca y Fuego. Cada isla es un reto de balonmano. Al superarlo se ganan doblones, un sello y un fragmento.'],
+ [scene(isl(280,205,150)+goal(380,170,.75)+kid(200,150,'#e8573c')+kid(280,150,'#2e8c96')+pass(210,140,270,140,38)+ball(240,112,10)),'Primera parada: Isla del Reglamento','Su guardián solo entrega el fragmento a quien conoce las leyes del balonmano y del juego limpio. ¿Todo a punto? ¡Al reto!']
+];
+$('#strip').innerHTML=panels.map(p=>`<article class="panel">${p[0]}<div><b>${p[1]}</b>${p[2]}</div></article>`).join('');
+let pi=0;const pg=d=>{pi=Math.max(0,Math.min(panels.length-1,pi+d));$('#strip').children[pi].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})};
+$('#prev').onclick=()=>pg(-1);$('#next').onclick=()=>pg(1);
+$('#strip').addEventListener('scroll',()=>{const s=$('#strip');pi=Math.round(s.scrollLeft/(s.children[0].offsetWidth+18))},{passive:true});
+document.addEventListener('keydown',e=>{if(!$('#historia').classList.contains('on'))return;if(e.key==='ArrowRight')pg(1);if(e.key==='ArrowLeft')pg(-1)});
+
+const ic=(b)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0f6f7c"/>${b}</svg>`;
+const W='stroke="#fff8e6" stroke-width="2.5" fill="none" stroke-linecap="round"';
+const laws=[
+ ['7',ic(`<g fill="#fff8e6"><circle cx="13" cy="15" r="4"/><circle cx="27" cy="15" r="4"/><circle cx="20" cy="27" r="4"/></g>`),'jugadores/as por equipo en el campo, contando al portero/a.'],
+ ['3',ic(`<g fill="#fff8e6"><ellipse cx="14" cy="27" rx="4" ry="6"/><ellipse cx="22" cy="18" rx="4" ry="6"/><ellipse cx="29" cy="10" rx="3" ry="5"/></g>`),'pasos como máximo con el balón sin botar.'],
+ ['3',ic(`<circle cx="20" cy="21" r="11" ${W}/><path d="M20 21v-6M20 21l4 3M17 7h6" ${W}/>`),'segundos como máximo con el balón en la mano.'],
+ ['✕',ic(`<circle cx="20" cy="12" r="6" fill="#fff8e6"/><path d="M12 32l16-0M14 24l-2 8M26 24l2 8" ${W}/><path d="M10 10l20 20M30 10l-20 20" stroke="#e8573c" stroke-width="3"/>`),'Prohibido botar, coger y volver a botar: son dobles.'],
+ ['6',ic(`<path d="M8 12h24" stroke="#fff8e6" stroke-width="4"/><path d="M6 13a14 16 0 0 0 28 0" ${W}/>`),'El área de 6 metros es solo del portero/a.'],
+ ['→',ic(`<circle cx="10" cy="26" r="4" fill="#fff8e6"/><circle cx="30" cy="14" r="4" fill="#f2b632"/><path d="M13 23q8-14 14-9" ${W} stroke-dasharray="3 3"/>`),'Pasa a quien esté mejor colocado/a.'],
+ ['♥',ic(`<path d="M9 23l7-6 5 4 5-4 6 6-9 8z" fill="#fff8e6"/>`),'Juego limpio: respeta y ayuda al rival.']
+];
+$('#laws').innerHTML=laws.map(l=>`<div class="law">${l[1]}<b>${l[0]}</b><span>${l[2]}</span></div>`).join('');
+
+const Q=[
+ ['¿Cuántos jugadores y jugadoras de cada equipo hay a la vez en el campo, contando al portero o portera?',['5','6','7','11'],2,'Son 7: seis en el campo y quien está en la portería.'],
+ ['Con el balón en la mano y sin botarlo, ¿cuántos pasos puedes dar como máximo?',['1','3','5','Los que quiera'],1,'Tres pasos. Si das más, es falta de pasos.'],
+ ['¿Cuánto tiempo puedes quedarte quieto o quieta con el balón en la mano?',['3 segundos','10 segundos','Sin límite','1 minuto'],0,'Tres segundos: después hay que pasar, botar o lanzar.'],
+ ['Botas, coges el balón con las dos manos y vuelves a botar. ¿Qué ocurre?',['Nada, es legal','Es falta de dobles','Es gol','Es penalti'],1,'Es dobles: después de agarrar el balón ya no puedes volver a botar.'],
+ ['Si eres jugador o jugadora de campo, ¿puedes pisar el área de portería (la línea de 6 metros)?',['Sí, siempre','Solo en defensa','No, el área es del portero o portera','Solo si llevas el balón'],2,'El área es solo para quien está en la portería.'],
+ ['Tu compañera está sola y mejor colocada que tú para lanzar. ¿Qué haces?',['Lanzo yo igualmente','Le paso el balón','Boto hasta que llegue un rival','Me quedo sin moverme'],1,'Pasar a quien está mejor colocado/a es la regla de oro de Ludus.'],
+ ['Un rival tropieza y cae al suelo durante el juego. ¿Qué haces cuando el juego se detiene?',['Me río','Le ayudo a levantarse','Sigo como si nada','Protesto al árbitro'],1,'Ayudar al rival es juego limpio. ¡El Barón Solitón nunca lo haría!'],
+ ['Antes de pasar, ¿hacia dónde debes mirar?',['Al suelo','Al balón','Al compañero y a si hay rivales en medio','Al público'],2,'Mirar al receptor y la línea de pase evita que te intercepten.']
+];
+let qi,pts,streak,hits,team,locked;
+const show=id=>{['start','play','end'].forEach(k=>$('#'+k).hidden=k!==id)};
+const renderQ=()=>{const q=Q[qi];locked=false;
+ $('#hq').textContent=`Pregunta ${qi+1} de ${Q.length}`;$('#hd').textContent=`${pts} doblones`;$('#hs').textContent=`Racha ${streak}`;
+ $('#hb').style.width=(qi/Q.length*100)+'%';$('#qt').textContent=q[0];$('#fb').style.display='none';$('#nx').disabled=true;
+ $('#qo').innerHTML=q[1].map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('');};
+$('#qo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||locked)return;locked=true;
+ const q=Q[qi],i=+b.dataset.i,ok=i===q[2];
+ $('#qo').children[q[2]].classList.add('ok');if(!ok)b.classList.add('ko');
+ let msg;if(ok){hits++;streak++;pts+=10;msg='¡Correcto! +10 doblones. ';if(streak%3===0){pts+=15;msg+='¡Racha de tres: cofre extra de 15! '}}else{streak=0;msg='Casi. '}
+ $('#fb').textContent=msg+q[3];$('#fb').style.display='block';
+ $('#hd').textContent=`${pts} doblones`;$('#hs').textContent=`Racha ${streak}`;$('#nx').disabled=false;$('#nx').focus();});
+$('#nx').onclick=()=>{qi++;if(qi<Q.length)renderQ();else finish()};
+$('#go').onclick=()=>{team=$('#team').value.trim()||'Tripulación sin nombre';qi=0;pts=0;streak=0;hits=0;show('play');renderQ()};
+const finish=()=>{$('#hb').style.width='100%';const win=hits>=6;
+ $('#end').innerHTML=win?`<h3>¡Fragmento recuperado!</h3><p>${esc(team)} ha acertado ${hits} de ${Q.length} y suma ${pts} doblones. El guardián os entrega el primer fragmento de la Copa y el sello de Guardián del Pase Limpio.</p>${badge(team)}<div class="ctrl"><button id="again">Jugar otra vez</button></div>`
+ :`<h3>El guardián os pide otro intento</h3><p>${esc(team)} ha acertado ${hits} de ${Q.length}. Necesitáis 6 para el fragmento. Repasad las reglas con vuestra tripulación y volved a zarpar.</p><div class="ctrl"><button class="main" id="again">Volver a intentarlo</button></div>`;
+ show('end');fit($('#end'));$('#again').onclick=()=>show('start');};
+
+function badge(name){const n=esc(name||'Isla del Reglamento');return `<svg viewBox="0 0 320 352" role="img" aria-label="Insignia Guardián del Pase Limpio">
+ <defs><radialGradient id="g1" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#1a8c99"/><stop offset="1" stop-color="#0a4f59"/></radialGradient></defs>
+ <path d="M160 14l118 44v92c0 80-56 132-118 160C98 282 42 230 42 150V58z" fill="#7a3e1c"/>
+ <path d="M160 28l104 39v83c0 70-49 117-104 143C105 267 56 220 56 150V67z" fill="url(#g1)" stroke="#f2b632" stroke-width="4"/>
+ <path d="M160 40l92 35v75c0 62-43 104-92 128C111 254 68 212 68 150V75z" fill="none" stroke="#e9d29a" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+ <g transform="translate(160 135)"><circle r="54" fill="#fff8e6" stroke="#173039" stroke-width="3"/>
+ <path d="M0-54v108M-54 0h108" stroke="#d9c79b" stroke-width="2"/><path d="M0-46l10 46-10 46-10-46z" fill="#e8573c"/><path d="M0 0l10 0-10 46z" fill="#9b2f1c"/>
+ <circle r="22" fill="#fff8e6" stroke="#173039" stroke-width="3"/><path d="M-22 0q22-14 44 0M-22 0q22 14 44 0M0-22q-10 22 0 44" stroke="#173039" stroke-width="2.5" fill="none"/>
+ <text y="-60" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#f2b632">N</text></g>
+ <path d="M222 200l18-28 14 30z" fill="#f2b632" stroke="#9a6a08" stroke-width="2"/>
+ <path d="M24 238h272l-16 22 16 22H24l16-22z" fill="#e8573c" stroke="#9b2f1c" stroke-width="3"/>
+ <text class="fitme" data-max="236" x="160" y="266" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#fff8e6">GUARDIÁN DEL PASE LIMPIO</text>
+ <text class="fitme" data-max="300" x="160" y="338" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="15" fill="currentColor">${n}</text>
+ </svg>`}
+// Si el nombre no cabe en el ancho de la insignia, se estrecha para que no se salga
+const fit=root=>root.querySelectorAll('.fitme').forEach(t=>{try{const m=+t.dataset.max;if(t.getComputedTextLength()>m){t.setAttribute('textLength',m);t.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}});
+$('#bslot').innerHTML=badge('Isla del Reglamento · Sello 1 de 7');
+
+const route=()=>{const h=(location.hash||'#historia').slice(1);const id=['historia','reto','insignia'].includes(h)?h:'historia';
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));
+ if(id==='insignia')fit($('#bslot'))};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
